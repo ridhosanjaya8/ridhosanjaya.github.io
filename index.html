@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ridho Sanjaya Putra - Career Document Portal</title>
+<script src="https://cloudflare.com"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -123,11 +124,28 @@ flex-wrap:wrap;
 border-bottom:1px solid #e5e7eb;
 }
 .close{background:#dc2626}
-iframe{
-width:100%;
-height:100%;
-border:none;
+.pdf-container{
 flex:1;
+overflow-y:auto;
+background:#525659;
+padding:16px 8px;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:12px;
+}
+.pdf-container canvas{
+max-width:100%;
+height:auto !important;
+box-shadow:0 4px 12px rgba(0,0,0,.3);
+background:#fff;
+}
+.status-msg{
+color:#fff;
+font-size:15px;
+margin-top:40px;
+text-align:center;
+padding:0 16px;
 }
 @media(max-width:768px){
 .header h1{font-size:30px}
@@ -201,29 +219,50 @@ flex:1;
 <a id="newTabBtn" class="btn" target="_blank" rel="noopener">↗ Tab Baru</a>
 <button class="btn close" onclick="closePDF()">✕ Tutup</button>
 </div>
-<iframe id="viewer"></iframe>
+<div id="pdfViewer" class="pdf-container"></div>
 </div>
 </div>
 
 <script>
-function openPDF(file){
-  const fullUrl = new URL(file, window.location.href).href;
-  const viewerUrl = 'https://google.com' + encodeURIComponent(fullUrl);
-  const newTabViewerUrl = 'https://google.com' + encodeURIComponent(fullUrl);
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
 
+async function openPDF(file){
+  const fullUrl = new URL(file, window.location.href).href;
+  const viewer = document.getElementById('pdfViewer');
+  
   document.getElementById('modal').style.display = 'block';
-  document.getElementById('viewer').src = viewerUrl;
+  viewer.innerHTML = '<div class="status-msg">⏳ Memuat dokumen...</div>';
 
   const downloadBtn = document.getElementById('downloadBtn');
   downloadBtn.href = fullUrl;
   downloadBtn.setAttribute('download', file.split('/').pop());
 
-  document.getElementById('newTabBtn').href = newTabViewerUrl;
+  document.getElementById('newTabBtn').href = fullUrl;
+
+  try {
+    const loadingTask = pdfjsLib.getDocument(fullUrl);
+    const pdf = await loadingTask.promise;
+    viewer.innerHTML = '';
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 1.5 });
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+
+      viewer.appendChild(canvas);
+      await page.render({ canvasContext: context, viewport: viewport }).promise;
+    }
+  } catch (error) {
+    viewer.innerHTML = '<div class="status-msg">Gagal memuat pratinjau. Pastikan nama file di GitHub sudah sesuai, atau klik tombol <b>Unduh</b> di atas.</div>';
+  }
 }
 
 function closePDF(){
   document.getElementById('modal').style.display = 'none';
-  document.getElementById('viewer').src = '';
+  document.getElementById('pdfViewer').innerHTML = '';
 }
 
 window.onclick = function(e){
