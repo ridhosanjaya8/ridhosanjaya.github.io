@@ -65,6 +65,7 @@ cursor:pointer;
 font-size:15px;
 text-decoration:none;
 display:inline-block;
+text-align:center;
 }
 .btn:hover{background:#1d4ed8}
 .section{
@@ -126,12 +127,14 @@ iframe{
 width:100%;
 height:100%;
 border:none;
+flex:1;
 }
 @media(max-width:768px){
 .header h1{font-size:30px}
 .grid{grid-template-columns:1fr}
 .item{flex-direction:column;align-items:flex-start}
 .btn{width:100%;text-align:center}
+.toolbar .btn{width:auto;flex:1;padding:10px 8px;font-size:13px}
 }
 </style>
 </head>
@@ -159,7 +162,7 @@ border:none;
 
 <div class="card">
 <h2>📑 Biodata</h2>
-<button class="btn" onclick="openPDF('biodata/Biodata_Ridho Sanjaya Putra_2026_SP.pdf')">Lihat / Unduh</button>
+<button class="btn" onclick="openPDF('biodata/Biodata_RidhoSanjayaPutra_2026_SP.pdf')">Lihat / Unduh</button>
 </div>
 </div>
 
@@ -180,7 +183,7 @@ border:none;
 
 <div class="item">
 <div class="doc-title">📄 YAYASAN DALEM ARIA CIKONDANG : INSTRUKTUR PKW DESAIN GRAFIS - 2020</div>
-<button class="btn" onclick="openPDF('sertifikat/SPKW ARCIKO.pdf')">Lihat / Unduh</button>
+<button class="btn" onclick="openPDF('sertifikat/SPKW_ARCIKO.pdf')">Lihat / Unduh</button>
 </div>
 
 </div>
@@ -195,7 +198,7 @@ border:none;
 <div class="modal-box">
 <div class="toolbar">
 <a id="downloadBtn" class="btn" download>📥 Unduh</a>
-<a id="newTabBtn" class="btn" target="_blank">↗ Tab Baru</a>
+<a id="newTabBtn" class="btn" target="_blank" rel="noopener">↗ Tab Baru</a>
 <button class="btn close" onclick="closePDF()">✕ Tutup</button>
 </div>
 <iframe id="viewer"></iframe>
@@ -204,23 +207,34 @@ border:none;
 
 <script>
 function openPDF(file){
-document.getElementById('modal').style.display='block';
-document.getElementById('viewer').src=file;
-document.getElementById('downloadBtn').href=file;
-document.getElementById('newTabBtn').href=file;
+  const fullUrl = new URL(file, window.location.href).href;
+  const viewerUrl = 'https://google.com' + encodeURIComponent(fullUrl);
+  const newTabViewerUrl = 'https://google.com' + encodeURIComponent(fullUrl);
+
+  document.getElementById('modal').style.display = 'block';
+  document.getElementById('viewer').src = viewerUrl;
+
+  const downloadBtn = document.getElementById('downloadBtn');
+  downloadBtn.href = fullUrl;
+  downloadBtn.setAttribute('download', file.split('/').pop());
+
+  document.getElementById('newTabBtn').href = newTabViewerUrl;
 }
+
 function closePDF(){
-document.getElementById('modal').style.display='none';
-document.getElementById('viewer').src='';
+  document.getElementById('modal').style.display = 'none';
+  document.getElementById('viewer').src = '';
 }
-window.onclick=function(e){
-if(e.target===document.getElementById('modal')) closePDF();
+
+window.onclick = function(e){
+  if(e.target === document.getElementById('modal')) closePDF();
 }
+
 function filterDocs(){
-let input=document.getElementById('searchInput').value.toLowerCase();
-document.querySelectorAll('.item').forEach(item=>{
-item.style.display=item.innerText.toLowerCase().includes(input)?'flex':'none';
-});
+  let input = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.item').forEach(item => {
+    item.style.display = item.innerText.toLowerCase().includes(input) ? 'flex' : 'none';
+  });
 }
 </script>
 
